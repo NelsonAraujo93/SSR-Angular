@@ -50,3 +50,31 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
    Core Web Vitals pass, one documented caching/scalability decision.
 
 See `docs/decisions/` for write-ups on each non-trivial trade-off as they're made.
+
+## Running the frontend locally
+
+```bash
+cd frontend
+npm install
+npm run build          # builds both browser and server bundles
+npm run serve:ssr:frontend   # starts the SSR server on :4000
+```
+
+Then visit http://localhost:4000/events.
+
+**Note:** SSR requests require `NG_ALLOWED_HOSTS` to be set (Angular's
+SSRF-protection host allowlist, added in `@angular/ssr` 21.1.5 — see
+`docs/decisions/001-ssr-allowed-hosts.md`). The npm script above sets a
+sane local default; production deployments must set this to the real
+hostname(s) via platform environment config.
+
+Until the backend (`backend/`) is implemented, API calls will 404 — you'll
+see the app's error state render correctly, which is itself confirmation
+SSR is working end-to-end.
+
+## Running tests
+
+```bash
+cd frontend
+npm test          # unit tests (Vitest, Angular 21's new default test runner)
+```

@@ -1,0 +1,58 @@
+<section class="event-list">
+  <header class="event-list__filters">
+    <input
+      type="text"
+      placeholder="City"
+      (change)="setCity($any($event.target).value)"
+    />
+    <select (change)="setCategory($any($event.target).value)">
+      <option value="">All categories</option>
+      <option value="MUSIC">Music</option>
+      <option value="SPORTS">Sports</option>
+      <option value="THEATRE">Theatre</option>
+      <option value="ARTS">Arts</option>
+      <option value="FAMILY">Family</option>
+    </select>
+    <select (change)="setSort($any($event.target).value)">
+      <option value="date_asc">Date (soonest)</option>
+      <option value="price_asc">Price (lowest)</option>
+      <option value="popularity_desc">Popularity</option>
+    </select>
+  </header>
+
+  @if (eventsResource.isLoading()) {
+    <p class="event-list__status" role="status">Loading events…</p>
+  }
+
+  @if (eventsResource.error(); as error) {
+    <p class="event-list__status event-list__status--error" role="alert">
+      Something went wrong loading events. Please try again.
+    </p>
+  }
+
+  @if (eventsResource.value(); as data) {
+    @if (data.items.length === 0) {
+      <p class="event-list__status">No events match these filters.</p>
+    } @else {
+      <div class="event-list__grid">
+        @for (event of data.items; track event.id) {
+          <app-event-card [event]="event" />
+        }
+      </div>
+
+      <nav class="event-list__pagination" aria-label="Pagination">
+        <button type="button" (click)="previousPage()" [disabled]="data.pagination.page === 0">
+          Previous
+        </button>
+        <span>Page {{ data.pagination.page + 1 }} of {{ data.pagination.totalPages }}</span>
+        <button
+          type="button"
+          (click)="nextPage()"
+          [disabled]="data.pagination.page + 1 >= data.pagination.totalPages"
+        >
+          Next
+        </button>
+      </nav>
+    }
+  }
+</section>

@@ -1,0 +1,15 @@
+<a class="event-card" [routerLink]="['/events', event().id]">
+  @if (event().imageUrl) {
+    <img class="event-card__image" [src]="event().imageUrl" [alt]="event().title" loading="lazy" />
+  }
+  <div class="event-card__body">
+    <span class="event-card__category">{{ event().category }}</span>
+    <h3 class="event-card__title">{{ event().title }}</h3>
+    <p class="event-card__meta">
+      {{ event().startDateTime | date: 'EEE, d MMM · HH:mm' }} · {{ event().city }}
+    </p>
+    <p class="event-card__price">
+      From {{ event().minPrice | currency: event().currency }}
+    </p>
+  </div>
+</a>
