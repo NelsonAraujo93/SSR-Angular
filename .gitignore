@@ -1,0 +1,33 @@
+# --- Node / Angular ---
+node_modules/
+dist/
+.angular/
+*.log
+npm-debug.log*
+
+# --- Generated API clients (regenerated from openapi.yaml, not hand-edited) ---
+frontend/src/app/api-client/
+backend/generated/
+
+# --- Java / Spring / Gradle / Maven ---
+target/
+build/
+*.class
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
+
+# --- Env / secrets ---
+.env
+.env.local
+*.local
+
+# --- IDE ---
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# --- Test / coverage output ---
+coverage/
+playwright-report/
+test-results/

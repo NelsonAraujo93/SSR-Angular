@@ -1,0 +1,318 @@
+openapi: 3.0.3
+
+info:
+  title: Live Events API
+  description: >
+    Contract-first API for a live-events discovery platform (listing, filtering,
+    and viewing event details). Built as a practice project targeting SSR
+    rendering, high-traffic scalability, and API-first backend integration.
+  version: 1.0.0
+  contact:
+    name: Nelson Araujo
+
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Local development
+  - url: https://staging.events.example.com/api/v1
+    description: Staging
+  - url: https://api.events.example.com/api/v1
+    description: Production
+
+tags:
+  - name: Events
+    description: Browse and retrieve live events
+  - name: Venues
+    description: Venue information
+
+paths:
+  /events:
+    get:
+      operationId: listEvents
+      tags: [Events]
+      summary: List events with filtering, sorting and pagination
+      parameters:
+        - $ref: '#/components/parameters/CityFilter'
+        - $ref: '#/components/parameters/CategoryFilter'
+        - $ref: '#/components/parameters/DateFromFilter'
+        - $ref: '#/components/parameters/DateToFilter'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - name: sort
+          in: query
+          description: Sort field and direction
+          required: false
+          schema:
+            type: string
+            enum: [date_asc, date_desc, popularity_desc, price_asc]
+            default: date_asc
+      responses:
+        '200':
+          description: Paginated list of event summaries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /events/{eventId}:
+    get:
+      operationId: getEventById
+      tags: [Events]
+      summary: Get full details for a single event
+      parameters:
+        - $ref: '#/components/parameters/EventIdPath'
+      responses:
+        '200':
+          description: Full event detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /venues/{venueId}:
+    get:
+      operationId: getVenueById
+      tags: [Venues]
+      summary: Get venue details
+      parameters:
+        - name: venueId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Venue details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  parameters:
+    EventIdPath:
+      name: eventId
+      in: path
+      required: true
+      description: Unique identifier of the event
+      schema:
+        type: string
+        format: uuid
+
+    CityFilter:
+      name: city
+      in: query
+      required: false
+      description: Filter events by city name
+      schema:
+        type: string
+        example: Valencia
+
+    CategoryFilter:
+      name: category
+      in: query
+      required: false
+      description: Filter events by category
+      schema:
+        $ref: '#/components/schemas/EventCategory'
+
+    DateFromFilter:
+      name: dateFrom
+      in: query
+      required: false
+      description: Only return events on or after this date (ISO 8601)
+      schema:
+        type: string
+        format: date
+
+    DateToFilter:
+      name: dateTo
+      in: query
+      required: false
+      description: Only return events on or before this date (ISO 8601)
+      schema:
+        type: string
+        format: date
+
+    PageParam:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+
+    PageSizeParam:
+      name: pageSize
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  schemas:
+    EventCategory:
+      type: string
+      enum: [MUSIC, SPORTS, THEATRE, ARTS, FAMILY]
+
+    EventSummary:
+      type: object
+      required: [id, title, category, startDateTime, city, minPrice]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          example: "Coldplay - Music of the Spheres Tour"
+        category:
+          $ref: '#/components/schemas/EventCategory'
+        startDateTime:
+          type: string
+          format: date-time
+        city:
+          type: string
+        venueName:
+          type: string
+        minPrice:
+          type: number
+          format: double
+        currency:
+          type: string
+          default: EUR
+        imageUrl:
+          type: string
+          format: uri
+
+    EventDetail:
+      allOf:
+        - $ref: '#/components/schemas/EventSummary'
+        - type: object
+          required: [description, venue]
+          properties:
+            description:
+              type: string
+            endDateTime:
+              type: string
+              format: date-time
+            venue:
+              $ref: '#/components/schemas/Venue'
+            ticketTiers:
+              type: array
+              items:
+                $ref: '#/components/schemas/TicketTier'
+
+    TicketTier:
+      type: object
+      required: [name, price, availableCount]
+      properties:
+        name:
+          type: string
+          example: "General Admission"
+        price:
+          type: number
+          format: double
+        availableCount:
+          type: integer
+          minimum: 0
+
+    Venue:
+      type: object
+      required: [id, name, city, capacity]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        capacity:
+          type: integer
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+
+    Pagination:
+      type: object
+      required: [page, pageSize, totalItems, totalPages]
+      properties:
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+
+    EventListResponse:
+      type: object
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventSummary'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    # RFC 7807 Problem Details — standardized error shape across all endpoints
+    Problem:
+      type: object
+      required: [title, status]
+      properties:
+        type:
+          type: string
+          format: uri
+          default: about:blank
+        title:
+          type: string
+          example: "Validation failed"
+        status:
+          type: integer
+          example: 400
+        detail:
+          type: string
+          example: "pageSize must be between 1 and 100"
+        instance:
+          type: string
+          format: uri
+
+  responses:
+    BadRequest:
+      description: Invalid request parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InternalError:
+      description: Unexpected server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
