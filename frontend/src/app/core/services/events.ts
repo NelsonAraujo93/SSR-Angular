@@ -20,8 +20,12 @@ import {
 export class EventsService {
   private readonly http = inject(HttpClient);
 
-  // In a real deployment this comes from environment config, not a literal.
-  private readonly baseUrl = '/api/v1';
+ // TEMPORARY for local dev without a reverse proxy: SSR HttpClient resolves
+  // relative URLs against its own origin (the Node server, :4000), not the
+  // Spring Boot backend (:8080) — there's no shared origin locally to make
+  // a relative URL work for both SSR and browser-side calls. In production
+  // this would be same-origin via a reverse proxy; see ADR 002.
+  private readonly baseUrl = 'http://localhost:8080/api/v1';
 
   listEvents(params: EventListParams = {}): Observable<EventListResponse> {
     let httpParams = new HttpParams();
