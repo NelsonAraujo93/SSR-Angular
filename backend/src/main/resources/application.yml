@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: events-api
+  datasource:
+    url: jdbc:h2:mem:eventsdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: none   # we control schema explicitly via schema.sql — see Step 4
+    show-sql: true
+  sql:
+    init:
+      mode: always
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api/v1
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
